@@ -1,0 +1,20 @@
+alias dMain d0
+alias dLedMinable d3
+
+start:
+ yield
+ l r0 dMain CollectableGoods
+ s dLedMinable On 1
+ move r5 3
+ beqzal r0 setRed
+ bgtzal r0 setGreen
+
+ j start
+
+setRed:
+ s dr5 Color 4
+ j ra
+
+setGreen:
+ s dr5 Color 2
+ j ra

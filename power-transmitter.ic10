@@ -1,0 +1,62 @@
+# Power Transmitter data-port must point NORTH
+# Power Receiver data-port must point NORTH
+
+alias transmitter d0
+alias receiver d1
+
+alias horizontal r11
+alias vertical r12
+alias deltaX r13
+alias deltaZ r14
+alias deltaY r15
+define pi 3.141592653
+
+start:
+yield
+# calculate delta values
+move r0 16.447  # receiver X 
+move r1 -18.513  # transmitter X
+sub deltaX r0 r1
+move r0 -50.412  # receiver Z
+move r1 -13.58  # transmitter Z
+sub deltaZ r0 r1
+move r0 15.436  # receiver Y 
+move r1 15.446  # transmitter Y
+sub deltaY r0 r1
+
+
+# Horizontal
+# atan2(deltaX/deltaZ)*180/pi
+atan2 r0 deltaX deltaZ
+mul r0 r0 180
+div horizontal r0 pi
+
+# Vertical
+# atan(deltaY/sqrt(deltaX^2+deltaZ^2))*180/pi+90
+mul r0 deltaX deltaX
+mul r1 deltaZ deltaZ
+add r0 r0 r1
+sqrt r0 r0
+div r0 deltaY r0
+atan r0 r0
+mul r0 r0 180
+div r0 r0 pi
+add vertical r0 90
+
+
+s db Setting horizontal
+
+transmitter:
+ bdns d0 receiver
+ s transmitter Horizontal horizontal
+ s transmitter Vertical vertical
+
+receiver:
+ bdns d1 return
+ add r0 180 horizontal
+ s receiver Horizontal r0
+ sub r0 180 vertical
+ s receiver Vertical r0
+
+return:
+ j start

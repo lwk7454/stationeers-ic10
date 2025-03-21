@@ -1,0 +1,46 @@
+alias dCargoOre d0
+alias dCargoIce d1
+alias dDayWall d2
+alias dDayFloor d3
+alias dTemp d4
+alias rHighTemp r7
+alias rSunrise r8
+alias rIsEast r9
+
+define TempLimit 253
+define hRocketMain 1556756312
+
+start:
+ yield
+ lb r0 hRocketMain Mode 0
+ bnez r0 closeCargoes
+ sleep 1
+ 
+ l r5 dDayFloor Vertical
+ l r6 dDayWall Vertical
+ l r7 dTemp Temperature
+ slt rSunrise r5 90
+ slt rIsEast r6 90
+ sgt rHighTemp r7 TempLimit
+ and r1 rIsEast rHighTemp
+ or r2 rSunrise r1
+ beqz r2 unloadIce
+ j unloadOre
+
+ j start
+
+unloadOre:
+ s dCargoIce Open 0
+ s dCargoOre Open 1
+ j start
+ 
+unloadIce:
+ s dCargoOre Open 0
+ s dCargoIce Open 1
+ j start
+
+closeCargoes:
+ s dCargoOre Open 0
+ s dCargoIce Open 0
+ j start
+ 

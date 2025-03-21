@@ -1,0 +1,23 @@
+alias dChute d0
+
+define hSorter -1009150565
+define hStacker -2020231820
+
+start:
+ sleep 3
+ yield
+
+ ls r0 dChute 0 Occupied
+ beqz r0 turnOff
+ bnez r0 turnOn
+
+turnOn:
+ sb hSorter On 1
+ sb hStacker On 1
+ j ra
+
+turnOff:
+ sleep 3
+ sb hSorter On 0
+ sb hStacker On 0
+ j ra

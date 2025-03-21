@@ -1,0 +1,22 @@
+alias dSensor d0
+alias dLight d1
+
+define hLight -1860064656
+define hLightLong 797794350
+
+start:
+ yield
+ l r0 dSensor Activate
+ l r1 dLight On
+
+ beqz r0 isNight
+isDay:
+ beqz r1 start
+ sb hLight On 0
+ sb hLightLong On 0
+ j start
+isNight:
+ bnez r1 start
+ sb hLight On 1
+ sb hLightLong On 1
+ j start

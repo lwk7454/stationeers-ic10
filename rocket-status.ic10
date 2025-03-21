@@ -1,0 +1,29 @@
+# Set various rocket readings on LED display
+alias dMain d0  # Rocket Automation module
+alias dLedFuel d2
+alias dLedMode d3
+alias dLedCargo d4
+alias dLedDistance d5
+alias rT r7  # temp data
+define hRocketSilo 906210602
+
+start:
+ yield
+
+setFuel:
+ l rT dMain Fuel
+ s dLedFuel Setting rT
+
+setMode:
+ l rT dMain Mode
+ s dLedMode Setting rT
+
+setCargo:
+ lb rT hRocketSilo Quantity 1  # sum
+ s dLedCargo Setting rT
+
+setDistance:
+ l rT dMain ReturnFuelCost
+ s dLedDistance Setting rT
+
+j start

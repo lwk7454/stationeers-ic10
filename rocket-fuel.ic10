@@ -1,0 +1,58 @@
+alias dFuelMixer d0  # Gas Mixer for fuel
+alias dSensor1 d1  # Gas analyser on Volatile input
+alias dSensor2 d2  # Gas analyser on Oxygen input
+alias dSensor3 d3  # Gas analyser on Output
+alias dFuelStatus d5  # color light
+alias rMixer1 r7
+alias rMixer2 r8
+alias rFuel1 r7
+define TargetGas1Ratio 0.6667  # Volatile
+define Deviation 0.03
+define FuelPressureTarget 20000
+
+start:
+ yield
+
+ l rFuel1 dSensor3 Pressure
+ slt rFuel1 rFuel1 FuelPressureTarget
+ bgtzal rFuel1 refuel
+ beqzal rFuel1 fullFuel
+
+ j start  # unreachable
+
+refuel:
+ jal setRefueling
+ l rMixer1 dSensor3 RatioVolatiles
+ div rMixer1 rMixer1 TargetGas1Ratio
+ sub rMixer1 rMixer1 1
+ abs rMixer2 rMixer1  # deviation
+ blt rMixer2 Deviation normal
+ bltz rMixer1 force1
+ bgtz rMixer1 force2
+ j start  # unreachable
+
+force1:
+ s dFuelMixer Setting 100
+ j start
+
+force2:
+ s dFuelMixer Setting 0
+ j start
+
+normal:
+ mul r0 TargetGas1Ratio 100
+ s dFuelMixer Setting r0
+ j start
+
+setRefueling:
+ s dFuelStatus Color 5  # Yellow
+ s dFuelStatus On 1
+ s dFuelMixer On 1
+ j ra
+
+fullFuel:
+ s dFuelStatus Color 2  # Green
+ s dFuelStatus On 1
+ s dFuelMixer On 0
+ s db Setting 1
+ j start

@@ -1,0 +1,38 @@
+alias rAvailEn r5
+alias rMaxEn r6
+alias rGeneratorStatus r7
+
+define hSolidGenerator 813146305
+define hBatterySmall -400115994
+define hBatteryLarge -1388288459
+
+start:
+ sleep 1
+ yield
+ 
+ lb r0 hBatterySmall Charge 1
+ lb r1 hBatteryLarge Charge 1
+ add rAvailEn r0 r1
+ lb r2 hBatterySmall Maximum 1
+ lb r3 hBatteryLarge Maximum 1
+ add rMaxEn r2 r3
+ div r4 rAvailEn rMaxEn  # charge ratio
+ s db Setting r4  # debug
+
+ lb rGeneratorStatus hSolidGenerator On Maximum
+
+ bltal r4 0.5 turnOn
+ bgtal r4 0.95 turnOff
+
+return:
+ j start
+
+turnOn:
+ bnez rGeneratorStatus return
+ sb hSolidGenerator On 1
+ j ra
+
+turnOff:
+ beqz rGeneratorStatus return
+ sb hSolidGenerator On 0
+ j ra

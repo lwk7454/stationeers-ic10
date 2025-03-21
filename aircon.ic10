@@ -1,0 +1,21 @@
+start:
+ sleep 2
+ l r0 db TemperatureInput
+ l r5 db TotalMolesInput
+ l r1 db Setting
+ sub r2 r0 r1
+ sge r3 r2 5
+ sle r4 r2 1
+ sge r6 r5 10
+ and r4 r4 r6
+ bnezal r4 turnOff
+ bnezal r3 turnOn
+ j start
+
+turnOff:
+ s db Mode 0
+ j ra
+
+turnOn:
+ s db Mode 1
+ j ra

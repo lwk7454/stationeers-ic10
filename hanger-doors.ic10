@@ -1,0 +1,21 @@
+alias dButton1 d0
+alias dButton2 d1
+
+define hGate -1351081801
+
+start:
+yield
+
+l r0 dButton1 Activate
+l r1 dButton2 Activate
+max r0 r0 r1
+beqz r0 return
+lb r0 hGate Idle 2
+beqz r0 return
+lb r0 hGate Open 2
+seqz r0 r0
+sb hGate Open r0
+
+
+return:
+ j start

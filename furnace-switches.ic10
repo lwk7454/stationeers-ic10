@@ -1,0 +1,11 @@
+
+start:
+yield
+
+l r0 d0 Open
+l r1 d1 Open
+l r2 d2 Open
+s d3 On r0
+s d4 On r1
+s d5 On r2
+j start

@@ -1,0 +1,19 @@
+define PressureLimit 20000
+define Diff 10000
+
+start:
+ yield
+ 
+ l r0 db PressureOutput2
+ bgt r0 PressureLimit turnOff
+ sub r1 PressureLimit Diff  # threshold
+ blt r0 r1 turnOn
+ j start
+
+turnOff:
+ s db Mode 0
+ j start
+
+turnOn:
+ s db Mode 1
+ j start

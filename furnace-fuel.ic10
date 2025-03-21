@@ -1,0 +1,18 @@
+alias dMaster d0
+alias rMaster r0  # master state
+alias rIdx r1  # loop index
+alias rDse r2  # is device set
+
+start:
+yield
+
+l rMaster dMaster On
+move rIdx 0
+
+loop:
+add rIdx rIdx 1  # i++
+bgt rIdx 5 start  # break if i > 5
+sdse rDse dr1
+beqz rDse loop  # continue if d not set
+s dr1 On rMaster
+j loop

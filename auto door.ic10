@@ -1,0 +1,16 @@
+alias dPlate0 d0 
+alias dPlate1 d1 
+alias dDoor d2 
+
+start:
+yield
+l r0 dPlate0 Setting
+l r1 dPlate1 Setting
+beq r0 r1 close  # close door when both plates are the same (only both 0 possible)
+open:
+s dDoor Open 1
+j start
+
+close:
+s dDoor Open 0
+j start 

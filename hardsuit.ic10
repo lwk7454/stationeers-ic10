@@ -1,0 +1,9 @@
+alias rT r5
+alias rT2 r6
+
+start:
+ yield
+ l rT d0 Open
+ seqz rT rT
+ s db On rT
+ j start

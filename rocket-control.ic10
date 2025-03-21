@@ -1,0 +1,88 @@
+alias dMain d0
+alias dCargo1 d1
+alias dDialMode d2
+alias dIcFuel d3
+alias dCargo2 d5
+alias rT r7
+alias rT2 r8
+alias rT3 r5
+alias rT4 r6
+define hIceMining 74521920
+define hOreMining -2027419821
+define FuelMin 500
+
+start:
+ yield
+ jal setMode
+ jal setMining
+ jal setMove
+ jal setReturn
+ jal setLaunch
+
+ j start
+
+setMode:
+ l rT dDialMode Setting
+ s dMain Activate rT
+ j ra
+
+setMining:
+ l rT dMain CollectableGoods
+ l rT2 dMain Mode
+ beqz rT setMiningDeactivate
+ bne rT2 4 setMiningDeactivate
+ setMiningActivate:
+  sb hIceMining Activate 1
+  sb hOreMining Activate 1
+  j ra
+ setMiningDeactivate:
+  sb hIceMining Activate 0
+  sb hOreMining Activate 0
+  j ra
+
+setReturn:
+ l rT dMain ReturnFuelCost
+ add rT rT FuelMin
+ l rT2 dMain Fuel
+ blt rT2 rT setReturnReturn
+ l rT dCargo1 Quantity
+ l rT2 dCargo2 Quantity
+ sge rT rT 600
+ sge rT2 rT2 600
+ or rT rT rT2
+ bnez rT setReturnReturn
+ j ra
+
+ setReturnReturn:
+  s dDialMode Setting 5
+  j ra
+
+setMove:
+ l rT dMain CollectableGoods
+ l rT2 dMain Mode
+ bnez rT doNotMove
+ bne rT2 4 doNotMove
+ s dDialMode Setting 2
+ j ra
+ doNotMove:
+  bne rT2 2 setMoveReturn
+  s dDialMode Setting 4
+ setMoveReturn:
+  j ra
+
+setLaunch:
+ l r0 dMain Mode
+ l r1 dIcFuel Setting
+ l rT dCargo1 Quantity
+ l rT2 dCargo2 Quantity
+ add rT rT rT2
+ 
+ bnez r0 setLaunchReturn
+ bne r1 1 setLaunchReturn
+ bnez rT setLaunchReturn
+
+ s dDialMode Setting 1
+
+ setLaunchReturn:
+  j ra
+ 
