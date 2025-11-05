@@ -1,0 +1,27 @@
+alias dFilteration d0
+alias dActiveVent d1
+alias dGasSensor d2
+define PRESSURE_UPPER_LIMIT 95
+define PRESSURE_LOWER_LIMIT 75
+
+main:
+ l r0 dGasSensor Pressure
+
+ bgtal r0 PRESSURE_UPPER_LIMIT DepressurerOn
+ bltal r0 PRESSURE_LOWER_LIMIT DepressurerOff
+
+ sleep 2
+ yield
+ j main
+
+DepressurerOn:
+ s dActiveVent On 1
+ s dFilteration On 1
+ s db Setting 1
+ j ra
+
+DepressurerOff:
+ s dActiveVent On 0
+ s dFilteration On 0
+ s db Setting 0
+ j ra

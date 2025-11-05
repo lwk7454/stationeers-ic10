@@ -1,0 +1,68 @@
+alias dActiveVentIntake d0
+alias dFilterIntake d1
+alias dPipeAnalyserIntake d2
+alias dSwitchGlobal d3
+alias dValvePurgeIntake d4
+alias rOn r0
+alias rPres r1
+alias rTemp r2
+alias rIsPurging r3
+
+define hAircon HASH("StructureAirConditioner")
+define hBackPressure HASH("StructureBackPressureRegulator")
+
+start:
+ l rOn dSwitchGlobal Open
+ beqzal rOn turnOff
+ bnezal rOn turnOn
+
+ l rPres dPipeAnalyserIntake Pressure
+ l rTemp dPipeAnalyserIntake Temperature
+
+ blt rPres 1000 notPurge
+ blt rTemp 800 notPurge
+ jal turnOnPurgeIntake
+
+ notPurge:
+ bgt rTemp 743 checkFilter
+ bgt rPres 50 checkFilter
+ jal turnOffPurgeIntake
+
+ checkFilter:
+ bltal rPres 500 turnOnFilter
+ bgtal rPres 2000 turnOffFilter
+
+ sleep 1
+ yield
+ j start
+
+turnOn:
+ sb hAircon On 1
+ sb hBackPressure On 1
+ j ra
+
+turnOff:
+ sb hAircon On 0
+ sb hBackPressure On 0
+ j ra
+
+turnOnFilter:
+ bnez rIsPurging turnOffFilter # if purge is on, don't turn on filter
+ s dFilterIntake On 1
+ s dActiveVentIntake On 1
+ j ra
+
+turnOffFilter:
+ s dFilterIntake On 0
+ s dActiveVentIntake On 0
+ j ra
+
+turnOnPurgeIntake:
+ s dValvePurgeIntake On 1
+ move rIsPurging 1
+ j turnOffFilter
+
+turnOffPurgeIntake:
+ s dValvePurgeIntake On 0
+ move rIsPurging 0
+ j ra

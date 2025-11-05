@@ -1,0 +1,52 @@
+alias dGlobalSwitch d0
+alias dKnobV d1
+alias dKnobH d2
+alias dLightIdle d3
+alias dComputer d4
+alias dKnobDiskSelect d5
+
+alias hSelectedDisk r1
+alias rV r2
+alias rH r3
+
+start:
+ yield
+
+ l r0 dKnobDiskSelect Setting
+ 
+ brgt r0 0 3
+ move hSelectedDisk HASH("StructureSmallSatelliteDish")
+ jr 3
+ brgt r0 1 3
+ move hSelectedDisk HASH("StructureSatelliteDish")
+ jr 2
+ move hSelectedDisk HASH("StructureLargeSatelliteDish")
+
+ s db Setting hSelectedDisk # debug
+ 
+ l r0 dGlobalSwitch Open
+ beqz r0 turnOff
+ bnezal r0 turnOn
+
+ checkIdle:
+  lb r0 hSelectedDisk Idle Minimum
+  s dLightIdle On r0
+  beqz r0 checkIdle
+
+ l rV dKnobV Setting
+ l rH dKnobH Setting
+ sb hSelectedDisk Horizontal rH
+ sb hSelectedDisk Vertical rV
+
+ j start
+ 
+turnOff:
+ s dLightIdle On 0
+ sb hSelectedDisk On 0
+ s dComputer On 0
+ j start
+
+turnOn:
+ sb hSelectedDisk On 1
+ s dComputer On 1
+ j ra

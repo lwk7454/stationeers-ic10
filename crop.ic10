@@ -1,15 +1,14 @@
 alias dHarv d0
+alias dSorter d1
 alias dPlant d2
-alias dSplit d3
+alias rSorterOccupied r3
 alias rHasCrop r6
 alias rIsSeeding r10
 alias rIsMature r11
 alias rIsActive r12
-alias rSplitHash r7
 alias rHarvHash r8
 alias rPlantHash r9
 
-l rSplitHash dSplit PrefabHash
 l rHarvHash dHarv PrefabHash
 l rPlantHash dPlant PrefabHash
 
@@ -23,33 +22,20 @@ l rIsActive dHarv Activate
 # Skip if harvie is still working
 bnez rIsActive start
 
-# Harvest seeds
-beqal rIsSeeding 1 harvestSeed
-
 # Harvest crop
-beqal rIsMature 1 harvestCrop
+beqal rIsMature 1 harvest
 
 # Plant crop
 beqzal rHasCrop plantCrop
+
+# Manage sorter
+ls rSorterOccupied dSorter 0 Occupied
+s dSorter On rSorterOccupied
 
 j start
 
 harvest:
 sb rHarvHash Harvest 1
-j ra
-
-harvestSeed:
-push ra
-jal harvest
-pop ra
-sb rSplitHash Mode 1
-j ra
-
-harvestCrop:
-push ra
-jal harvest
-pop ra
-sb rSplitHash Mode 0
 j ra
 
 plantCrop:

@@ -1,0 +1,11 @@
+define INTERVAL 720
+define Target HASH("StructureGrowLight")
+main:
+  # toggle light
+  lb r0 Target On Maximum
+  seqz r0 r0
+  sb Target On r0
+  s db Setting r0
+  
+  sleep INTERVAL
+  j main

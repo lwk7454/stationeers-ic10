@@ -1,28 +1,31 @@
-alias rAvailEn r5
-alias rMaxEn r6
+alias rAvailCharge r5
+alias rMaxCharge r6
 alias rGeneratorStatus r7
 
-define hSolidGenerator 813146305
-define hBatterySmall -400115994
-define hBatteryLarge -1388288459
+define hSolidGenerator HASH("StructureSolidFuelGenerator")
+define hBatterySmall HASH("StructureBattery")
+define hBatteryLarge HASH("StructureBatteryLarge")
 
 start:
  sleep 1
  yield
- 
- lb r0 hBatterySmall Charge 1
- lb r1 hBatteryLarge Charge 1
- add rAvailEn r0 r1
- lb r2 hBatterySmall Maximum 1
- lb r3 hBatteryLarge Maximum 1
- add rMaxEn r2 r3
- div r4 rAvailEn rMaxEn  # charge ratio
+
+ move r1 0
+ move r3 0
+
+ lb r0 hBatterySmall Charge Sum
+ #lb r1 hBatteryLarge Charge Sum
+ add rAvailCharge r0 r1
+ lb r2 hBatterySmall Maximum Sum
+ #lb r3 hBatteryLarge Maximum Sum
+ add rMaxCharge r2 r3
+ div r4 rAvailCharge rMaxCharge  # charge ratio
  s db Setting r4  # debug
 
  lb rGeneratorStatus hSolidGenerator On Maximum
 
- bltal r4 0.5 turnOn
- bgtal r4 0.95 turnOff
+ bltal r4 0.1 turnOn
+ bgtal r4 0.5 turnOff
 
 return:
  j start
