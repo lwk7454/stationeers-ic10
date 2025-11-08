@@ -1,98 +1,14 @@
-alias dHarv d0
-alias dSorter d1
-alias dPlant d2
-alias dGasSensor d3
-
-alias rSorterOccupied r3
-alias rHasCrop r6
-alias rIsSeeding r10
-alias rIsMature r11
-alias rIsActive r12
-alias rHarvHash r8
-alias rPlantHash r9
-alias rCoolerHash r4
-alias rHeaterHash r5
-
-move rHarvHash HASH("StructureHarvie")
-move rPlantHash HASH("StructureHydroponicsTrayData")
-move rCoolerHash HASH("StructureWallCooler")
-move rHeaterHash HASH("StructureWallHeater")
+alias dGasSensor d0
 
 start:
-yield
-ls rIsSeeding dPlant 0 Seeding
-ls rIsMature dPlant 0 Mature
-ls rHasCrop dPlant 0 Occupied
-l rIsActive dHarv Activate
+  yield
+  l r0 dGasSensor Temperature
+  slt r1 r0 310
+  sgt r2 r0 315
+  breqz r1 2
+  sb HASH("StructureWallHeater") On 1
+  breqz r2 2
+  sb HASH("StructureWallHeater") On 0
 
-# Skip if harvie is still working
-bnez rIsActive start
-
-# Harvest crop
-beqal rIsSeeding 1 harvest
-
-# Plant crop
-beqzal rHasCrop plantCrop
-
-# Manage sorter
-ls rSorterOccupied dSorter 0 Occupied
-s dSorter On rSorterOccupied
-
-# Temperature control
-l r1 dGasSensor Temperature
-bltal r1 294 heaterOn
-bgtal r1 298 heaterOff
-bgtal r1 302 coolerOn
-bltal r1 298 coolerOff
-
-# Pressure control
-l r1 dGasSensor Pressure
-bgtal r1 94 depressurerOn
-bltal r1 85 depressurerOff
-bltal r1 70 pressurerOn
-bgtal r1 85 pressurerOff
-s db Setting HASH("Digital Valve Pressurer")
-
-j start
-
-coolerOn:
-sb rCoolerHash On 1
-j ra
-
-heaterOn:
-sb rHeaterHash On 1
-j ra
-
-coolerOff:
-sb rCoolerHash On 0
-j ra
-
-heaterOff:
-sb rHeaterHash On 0
-j ra
-
-depressurerOn:
-sbn HASH("StructureActiveVent") HASH("Active Vent Depressurer") On 1
-j ra
-
-depressurerOff:
-sbn HASH("StructureActiveVent") HASH("Active Vent Depressurer") On 0
-j ra
-
-pressurerOn:
-sbn HASH("StructureDigitalValve") HASH("Digital Valve Pressurer") On 1
-j ra
-
-pressurerOff:
-sbn HASH("StructureDigitalValve") HASH("Digital Valve Pressurer") On 0
-j ra
-
-harvest:
-sb rHarvHash Harvest 1
-j ra
-
-plantCrop:
-ls r0 dHarv 0 Occupied
-beqz r0 ra
-sb rHarvHash Plant 1
-j ra
+  sleep 5
+  j start 

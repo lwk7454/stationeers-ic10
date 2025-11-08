@@ -8,12 +8,13 @@ alias dKnobDiskSelect d5
 alias hSelectedDisk r1
 alias rV r2
 alias rH r3
+alias rP r4
 
 start:
  yield
 
  l r0 dKnobDiskSelect Setting
- 
+
  brgt r0 0 3
  move hSelectedDisk HASH("StructureSmallSatelliteDish")
  jr 3
@@ -23,7 +24,7 @@ start:
  move hSelectedDisk HASH("StructureLargeSatelliteDish")
 
  s db Setting hSelectedDisk # debug
- 
+
  l r0 dGlobalSwitch Open
  beqz r0 turnOff
  bnezal r0 turnOn
@@ -35,11 +36,14 @@ start:
 
  l rV dKnobV Setting
  l rH dKnobH Setting
+ lbn rP HASH("StructureLogicDial") HASH("SatellitePower") Setting Average
+ lbn r5 HASH("StructureLogicDial") HASH("SatellitePower") RequiredPower Average
  sb hSelectedDisk Horizontal rH
  sb hSelectedDisk Vertical rV
+ sb hSelectedDisk Power
 
  j start
- 
+
 turnOff:
  s dLightIdle On 0
  sb hSelectedDisk On 0

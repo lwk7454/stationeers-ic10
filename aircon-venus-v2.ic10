@@ -1,68 +1,102 @@
-alias dActiveVentIntake d0
-alias dFilterIntake d1
-alias dPipeAnalyserIntake d2
-alias dSwitchGlobal d3
-alias dValvePurgeIntake d4
-alias rOn r0
-alias rPres r1
-alias rTemp r2
-alias rIsPurging r3
-
-define hAircon HASH("StructureAirConditioner")
-define hBackPressure HASH("StructureBackPressureRegulator")
-
 start:
- l rOn dSwitchGlobal Open
- beqzal rOn turnOff
- bnezal rOn turnOn
+  yield
 
- l rPres dPipeAnalyserIntake Pressure
- l rTemp dPipeAnalyserIntake Temperature
+  push HASH("Aircon1")
+  push HASH("TurboPump1")
+  push HASH("Aircon2")
+  push HASH("TurboPump2")
+  push HASH("Aircon3")
+  push HASH("TurboPump3")
+  push HASH("Aircon4")
+  push HASH("TurboPump4")
+  push HASH("Aircon5")
+  push HASH("TurboPump5")
+  push HASH("Aircon6")
+  push HASH("TurboPump6")
+  push HASH("Aircon7")
+  push HASH("TurboPump7")
+  push HASH("Aircon8")
+  push HASH("TurboPump8")
+  push HASH("Aircon9")
+  push HASH("TurboPump9")
+  push HASH("Aircon10")
+  push HASH("TurboPump10")
+  push HASH("Aircon11")
+  push HASH("TurboPump11")
+  push HASH("Aircon12")
+  push HASH("TurboPump12")  
+  push HASH("Aircon13")
+  push HASH("TurboPump13")
+  push HASH("Aircon14")
+  push HASH("TurboPump14")
+  push HASH("Aircon15")
+  push HASH("TurboPump15")
+  push HASH("Aircon16")
+  push HASH("TurboPump16")
+  push HASH("Aircon17")
+  push HASH("TurboPump17")
 
- blt rPres 1000 notPurge
- blt rTemp 800 notPurge
- jal turnOnPurgeIntake
+  loopAircons:
+    pop r11
+    pop r10
+    jal operateAircon
+    bgt sp 0 loopAircons
 
- notPurge:
- bgt rTemp 743 checkFilter
- bgt rPres 50 checkFilter
- jal turnOffPurgeIntake
+    move r10 HASH("Aircon0")
+    move r11 0
+    jal operateAircon
 
- checkFilter:
- bltal rPres 500 turnOnFilter
- bgtal rPres 2000 turnOffFilter
+    jal checkIntake
+  j start
 
- sleep 1
- yield
- j start
+operateAircon: # r10: Aircon Name; r11: TurboPump Name
+  lbn r0 HASH("StructureAirConditioner") r10 TemperatureInput Average
+  lbn r1 HASH("StructureAirConditioner") r10 PressureInput Average
+  lbn r2 HASH("StructureAirConditioner") r10 Setting Average
+  seq r8 r10 HASH("Aircon0") # r8: isAircon0
+  select r9 r8 1000 200 # r9: Min input Pressure
+  add r2 r2 50 # upper temp limit
+  sgt r3 r0 r2 # r3: isTooHot
+  sgt r4 r1 2000 # r4: isPressureTooHigh
+  slt r5 r1 r9 # r5: isPressureTooLow
+  sgt r7 r1 20 # r7: isPressureNotExtremlyLow
+  or r6 r3 r5 # r6: if condition
+  seqz r6 r6
+  sbn HASH("StructureAirConditioner") r10 Mode r6
 
-turnOn:
- sb hAircon On 1
- sb hBackPressure On 1
- j ra
+  beqz r11 operateAirconReturn
 
-turnOff:
- sb hAircon On 0
- sb hBackPressure On 0
- j ra
+  and r6 r3 r7
+  or r6 r6 r4
+  snez r6 r6
+  sbn HASH("StructureTurboVolumePump") r11 On r6
 
-turnOnFilter:
- bnez rIsPurging turnOffFilter # if purge is on, don't turn on filter
- s dFilterIntake On 1
- s dActiveVentIntake On 1
- j ra
+  operateAirconReturn:
+  j ra
 
-turnOffFilter:
- s dFilterIntake On 0
- s dActiveVentIntake On 0
- j ra
+checkIntake:
+  # Vent toggle
+  lbn r0 HASH("StructureFiltration") HASH("FiltrationIntake") PressureInput Average
+  slt r4 r0 10000 # r4: isPressureLow
+  sgt r5 r0 40000 # r5: isPressureHigh
+  breqz r4 2
+  sb HASH("StructurePoweredVent") On 1
+  breqz r5 2
+  sb HASH("StructurePoweredVent") On 0
 
-turnOnPurgeIntake:
- s dValvePurgeIntake On 1
- move rIsPurging 1
- j turnOffFilter
+  # Filtration toggle
+  lbn r0 HASH("StructureAirConditioner") HASH("Aircon0") PressureInput Average
+  slt r4 r0 10000 # r4: isPressureLow
+  sgt r5 r0 40000 # r5: isPressureHigh
+  breqz r4 2
+  sbn HASH("StructureFiltration") HASH("FiltrationIntake") Mode 1
+  breqz r5 2
+  sb HASH("StructurePoweredVent") Mode 0
+  j ra
 
-turnOffPurgeIntake:
- s dValvePurgeIntake On 0
- move rIsPurging 0
- j ra
+checkFilter:
+  lbns r0 HASH("StructureFiltration") HASH("FiltrationIntake") 1 Quantity Average
+  slt r1 r0 1 # if the first filter is below 1%
+  sbn HASH("StructureDiode") HASH("LedFilterWarning") Color 5
+  sbn HASH("StructureDiode") HASH("LedFilterWarning") On 1
+  j ra

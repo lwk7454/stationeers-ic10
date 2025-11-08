@@ -1,0 +1,18 @@
+alias dSensor d0
+
+start:
+  yield
+  l r0 db Setting
+  l r1 dSensor Temperature
+  sub r0 r0 r1
+  abs r0 r0
+  slt r3 r0 2 # r3: diff low
+  sgt r4 r0 4 # r4: diff high
+
+  breqz r3 2
+  s db Mode 0
+  breqz r4 2
+  s db Mode 1
+
+  sleep 5
+  j start
